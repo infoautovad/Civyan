@@ -57,3 +57,5 @@ From `frontend/`: `npm.cmd run lint` checks Vue and TypeScript with ESLint; `npm
 ## Publish on GitHub Pages
 
 Follow the [GitHub Pages runbook](docs/github-pages.md) to create your repository, push the code, enable the deployment workflow, and connect your domain. The Pages version is a static public site and does not include the local API, database, submissions, or administration. It retains the existing no-index settings.
+
+Thank You
