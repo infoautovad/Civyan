@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+  <title>Provisional CIVYAN mark</title>
+  <path fill="#0b192a" d="M26 1 49 14v24L26 51 3 38V14z"/>
+  <path fill="none" stroke="#57ebed" stroke-linecap="square" stroke-width="2.8" d="M37 18 26 12 13 19v14l13 7 11-6M31 22l-5-3-7 4v6l7 4 5-3m-5-11v-7m0 28v-7"/>
+  <path stroke="#57ebed" fill="none" stroke-width="1.5" d="M31 22h8m-8 8h8"/>
+  <circle cx="40" cy="22" r="2" fill="#57ebed"/><circle cx="40" cy="30" r="2" fill="#57ebed"/>
+</svg>
