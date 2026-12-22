@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PageLead from '../components/PageLead.vue'
 
+const portrait = `${import.meta.env.BASE_URL}agastya-reddy.jpg`
 const linkedin = 'https://www.linkedin.com/in/agastya-reddy-630a0a238/'
 const articles = [
   {
@@ -33,7 +34,15 @@ const articles = [
 
     <section class="interior-section shell leadership-grid" aria-label="Leadership profile">
       <article class="content-panel leadership-profile">
-        <span class="profile-initials" aria-hidden="true">AR</span>
+        <img
+          class="profile-portrait"
+          :src="portrait"
+          alt="Agastya Reddy"
+          width="480"
+          height="600"
+          loading="lazy"
+          decoding="async"
+        />
         <div>
           <h2>Agastya Reddy</h2>
           <p>
@@ -76,19 +85,15 @@ const articles = [
 .leadership-profile {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
+  align-items: center;
   gap: clamp(14px, 3vw, 32px);
 }
-.profile-initials {
-  display: grid;
-  place-items: center;
-  width: clamp(3rem, 9vw, 6rem);
-  aspect-ratio: 1;
+.profile-portrait {
+  display: block;
+  width: clamp(8rem, 18vw, 12.5rem);
+  height: auto;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: linear-gradient(145deg, var(--page-glow), var(--panel));
-  font-size: clamp(1.05rem, 2.5vw, 2rem);
-  font-weight: 700;
 }
 .leadership-profile h2 {
   font-size: clamp(1.5rem, 4vw, 2.5rem);

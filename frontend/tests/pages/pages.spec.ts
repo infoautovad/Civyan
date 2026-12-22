@@ -202,6 +202,11 @@ test('Leadership is available from the responsive navigation and as a direct lin
       .getByRole('link', { name: 'Leadership' })
       .click()
     await expect(page.getByRole('heading', { name: 'Leadership', level: 1 })).toBeVisible()
+    const portrait = page.getByRole('img', { name: 'Agastya Reddy', exact: true })
+    await portrait.scrollIntoViewIfNeeded()
+    await expect(portrait).toHaveJSProperty('naturalWidth', 480)
+    const bounds = await portrait.boundingBox()
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width)
   }
 
   const response = await page.goto('./leadership/')
