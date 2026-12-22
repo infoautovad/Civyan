@@ -17,6 +17,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Designing the World. Coding the Future.' },
   },
   { path: '/about', name: 'about', component: studio, meta: { title: 'About CIVYAN' } },
+  {
+    path: '/leadership',
+    name: 'leadership',
+    component: () => import('./views/LeadershipView.vue'),
+    meta: { title: 'Leadership' },
+  },
   { path: '/services', name: 'services', component: catalog, meta: { title: 'Services' } },
   { path: '/services/:slug', name: 'service', component: catalog, meta: { title: 'Service' } },
   { path: '/divisions/labs', name: 'labs', component: catalog, meta: { title: 'CIVYAN Labs' } },
@@ -132,6 +138,28 @@ export function updateMetadata(
 
 router.afterEach(async (to) => {
   updateMetadata(String(to.meta.title ?? 'Designing the World. Coding the Future.'))
+  if (
+    import.meta.env.MODE === 'pages' &&
+    document.documentElement.hasAttribute('data-pages-indexing')
+  ) {
+    const { canonicalUrl, indexablePages } = await import('./pages-seo')
+    if (router.currentRoute.value !== to) return
+    const key = to.path.replace(/^\/|\/$/g, '')
+    const page = indexablePages.get(key)
+    document
+      .querySelector('meta[name="robots"]')
+      ?.setAttribute('content', page ? 'index, follow' : 'noindex, nofollow')
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (page) {
+      const link = canonical ?? document.createElement('link')
+      link.rel = 'canonical'
+      link.href = canonicalUrl(key)
+      if (!canonical) document.head.append(link)
+      updateMetadata(page.title, page.summary)
+      return
+    }
+    canonical?.remove()
+  }
   if (!['service', 'division', 'technology-detail'].includes(String(to.name))) return
   const { divisions, services, technologies } = await import('./catalog/data')
   if (router.currentRoute.value.path !== to.path) return

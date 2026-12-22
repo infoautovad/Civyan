@@ -37,7 +37,15 @@ git push -u origin main
 3. At your domain's DNS provider, point `www` to `YOUR-USERNAME.github.io` using a `CNAME` (no `https://` or repository path). If you also want the bare domain (`civyan.com`) to work, configure its apex records using the current values in [GitHub's custom-domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Configure both names if you want GitHub to redirect one to the other.
 4. Once GitHub confirms the DNS check, enable **Enforce HTTPS** and rerun **CIVYAN GitHub Pages** on `main` so the asset paths use the new domain. With GitHub Actions, set the domain in Pages settings; do not commit a `CNAME` file.
 
-Check the homepage, an inner page opened directly (such as `/careers/gis-engineer/`), and the logo after the domain is live. This build retains the existing no-index settings; search engines are asked not to index it. Those settings do not prevent someone with the URL from opening the site.
+Check the homepage, an inner page opened directly (such as `/careers/gis-engineer/`), and the logo after the domain is live.
+
+## 4. Search indexing and public policies
+
+When GitHub Pages reports `https://www.civyan.com` as the site URL, the workflow builds indexable public pages with canonical links and publishes [sitemap.xml](https://www.civyan.com/sitemap.xml) and [robots.txt](https://www.civyan.com/robots.txt). Private or draft content, empty collections, intake placeholders, search results and error pages are not listed. Local builds and the default GitHub Pages URL remain `noindex`.
+
+After the deploy succeeds, open the live sitemap and submit `https://www.civyan.com/sitemap.xml` in your verified [Google Search Console](https://search.google.com/search-console/) property. Google decides when and whether to index individual pages.
+
+The public Privacy Policy and Terms describe the static Pages site. If you add analytics, forms, accounts or another data collection feature, update those policies to match before publishing the feature.
 
 ## Content and local preview
 
@@ -53,3 +61,5 @@ npm.cmd run preview:pages
 ```
 
 Open [http://localhost:4173/](http://localhost:4173/). To run the static smoke tests after building, use `npx.cmd playwright install chromium` once and `npm.cmd run test:pages` (port 5175). The ordinary local commands in the [README](../README.md) still run the full site with forms and admin.
+
+To check production indexing locally, set `$env:PAGES_SITE_URL = 'https://www.civyan.com'` and `$env:PAGES_BASE_PATH = '/'` before `npm.cmd run build:pages` and `npm.cmd run test:pages`.

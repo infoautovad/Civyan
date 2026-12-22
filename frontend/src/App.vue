@@ -10,7 +10,7 @@ const vuetify = useTheme()
 const preferences = usePreferencesStore()
 const { theme } = storeToRefs(preferences)
 const brandImage = computed(() => `${import.meta.env.BASE_URL}civyan-logo-${theme.value}.png`)
-const menu = ref<'Services' | 'Technology' | ''>('')
+const servicesOpen = ref(false)
 const mobile = ref(false)
 const scrolled = ref(false)
 const content = ref<HTMLElement>()
@@ -21,94 +21,63 @@ let compactNav: MediaQueryList | undefined
 const nav = [
   ['Home', '/'],
   ['About', '/about'],
+  ['Leadership', '/leadership'],
   ['Services', '/services'],
-  ['Technology', '/technology'],
   ['Projects', '/projects'],
   ['Insights', '/insights'],
   ['Careers', '/careers'],
   ['Contact', '/contact'],
 ] as const
-const decks = {
-  Services: [
-    {
-      title: 'Engineering',
-      note: 'Design the built environment.',
-      links: [
-        ['CIVYAN Engineering', '/divisions/engineering'],
-        ['Transportation', '/services/transportation-engineering'],
-        ['Land development', '/services/land-development'],
-      ],
-    },
-    {
-      title: 'Geospatial',
-      note: 'Make location part of the decision.',
-      links: [
-        ['CIVYAN Geospatial', '/divisions/geospatial'],
-        ['GIS services', '/services/gis-services'],
-        ['Remote sensing', '/services/remote-sensing'],
-      ],
-    },
-    {
-      title: 'Software',
-      note: 'Build technology for any industry.',
-      links: [
-        ['CIVYAN Software', '/divisions/software'],
-        ['Application development', '/services/web-development'],
-        ['Cloud computing', '/services/cloud-computing'],
-        ['SAP and ERP', '/services/sap-and-erp'],
-      ],
-    },
-    {
-      title: 'Research',
-      note: 'Explore what comes next.',
-      links: [
-        ['CIVYAN Labs', '/divisions/labs'],
-        ['All services', '/services'],
-      ],
-    },
-  ],
-  Technology: [
-    {
-      title: 'Physical systems',
-      note: 'Model, analyze and map.',
-      links: [
-        ['Engineering and CAD', '/technology/engineering-cad'],
-        ['GIS and geospatial', '/technology/gis-geospatial'],
-      ],
-    },
-    {
-      title: 'Digital systems',
-      note: 'Build, integrate and operate.',
-      links: [
-        ['Frontend technologies', '/technology/frontend'],
-        ['Cloud platforms', '/technology/cloud'],
-        ['Data engineering', '/technology/data-engineering'],
-      ],
-    },
-    {
-      title: 'Innovation',
-      note: 'Investigate new approaches.',
-      links: [
-        ['CIVYAN Labs', '/divisions/labs'],
-        ['Technology matrix', '/technology'],
-      ],
-    },
-  ],
-}
+const serviceGroups = [
+  {
+    title: 'Engineering',
+    note: 'Design the built environment.',
+    links: [
+      ['CIVYAN Engineering', '/divisions/engineering'],
+      ['Transportation', '/services/transportation-engineering'],
+      ['Land development', '/services/land-development'],
+      ['Drainage', '/services/drainage'],
+    ],
+  },
+  {
+    title: 'Geospatial',
+    note: 'Make location part of the decision.',
+    links: [
+      ['CIVYAN Geospatial', '/divisions/geospatial'],
+      ['GIS services', '/services/gis-services'],
+      ['Remote sensing', '/services/remote-sensing'],
+    ],
+  },
+  {
+    title: 'Software',
+    note: 'Build technology for any industry.',
+    links: [
+      ['CIVYAN Software', '/divisions/software'],
+      ['Application development', '/services/web-development'],
+      ['Cloud architecture', '/services/cloud-computing'],
+      ['SAP and ERP', '/services/sap-and-erp'],
+    ],
+  },
+  {
+    title: 'Research',
+    note: 'Explore CIVYAN’s research directions.',
+    links: [['CIVYAN Labs', '/divisions/labs']],
+  },
+]
 
 watch(theme, (value) => {
   vuetify.change(value)
   document.documentElement.dataset.theme = value
 })
 function closeMenus() {
-  menu.value = ''
+  servicesOpen.value = false
   mobile.value = false
 }
 function focusFirstNavLink() {
   primaryNav.value?.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true })
 }
 async function toggleMobile() {
-  menu.value = ''
+  servicesOpen.value = false
   mobile.value = !mobile.value
   await nextTick()
   if (mobile.value && primaryNav.value) {
@@ -134,10 +103,9 @@ function backToTop() {
 }
 function dismiss(event: KeyboardEvent) {
   if (event.key !== 'Escape') return
-  if (menu.value) {
-    const trigger = document.getElementById(`nav-${menu.value.toLowerCase()}`)
-    menu.value = ''
-    trigger?.focus()
+  if (servicesOpen.value) {
+    servicesOpen.value = false
+    document.getElementById('nav-services')?.focus()
   } else if (mobile.value) {
     mobile.value = false
     mobileTrigger.value?.focus()
@@ -179,7 +147,7 @@ onUnmounted(() => {
       class="site-header"
       :class="{
         'home-header': route.name === 'home',
-        solid: scrolled || route.name !== 'home' || mobile || menu,
+        solid: scrolled || route.name !== 'home' || mobile || servicesOpen,
       }"
     >
       <div class="shell header-inner">
@@ -200,27 +168,22 @@ onUnmounted(() => {
               @click="closeMenus"
               >{{ label }}</RouterLink
             >
-            <template v-if="label === 'Services' || label === 'Technology'">
+            <template v-if="label === 'Services'">
               <button
-                :id="`nav-${label.toLowerCase()}`"
+                id="nav-services"
                 type="button"
                 class="disclosure"
-                :aria-label="`${label} menu`"
-                :aria-expanded="menu === label"
-                :aria-controls="`deck-${label.toLowerCase()}`"
-                @click="menu = menu === label ? '' : label"
+                aria-label="Services menu"
+                :aria-expanded="servicesOpen"
+                aria-controls="deck-services"
+                @click="servicesOpen = !servicesOpen"
               >
                 <svg width="11" height="8" viewBox="0 0 11 8" aria-hidden="true">
                   <path d="m1 2 4.5 4L10 2" fill="none" stroke="currentColor" stroke-width="1.5" />
                 </svg>
               </button>
-              <div
-                v-show="menu === label"
-                :id="`deck-${label.toLowerCase()}`"
-                class="nav-deck"
-                :class="{ 'three-deck': label === 'Technology' }"
-              >
-                <section v-for="group in decks[label]" :key="group.title">
+              <div v-show="servicesOpen" id="deck-services" class="nav-deck">
+                <section v-for="group in serviceGroups" :key="group.title">
                   <h2>{{ group.title }}</h2>
                   <p>{{ group.note }}</p>
                   <RouterLink
@@ -338,7 +301,8 @@ onUnmounted(() => {
         <div>
           <h2>Explore</h2>
           <RouterLink to="/about">About</RouterLink
-          ><RouterLink to="/technology">Technology</RouterLink
+          ><RouterLink to="/leadership">Leadership</RouterLink
+          ><RouterLink to="/technology">Technology directory</RouterLink
           ><RouterLink to="/insights">Insights</RouterLink
           ><RouterLink to="/careers">Careers</RouterLink>
         </div>

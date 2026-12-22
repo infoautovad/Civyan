@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { divisions, services, technologies } from '../catalog/data'
 import PageLead from '../components/PageLead.vue'
 import { publishedList } from '../published'
+import { publicPolicies } from '../site-policies'
 
 const route = useRoute(),
   router = useRouter()
@@ -52,10 +53,21 @@ const legal = {
     ],
   },
 } as const
+const publicPolicy = computed(() => {
+  const slug = route.params.slug
+  return import.meta.env.MODE === 'pages' && (slug === 'privacy' || slug === 'terms')
+    ? publicPolicies[slug]
+    : undefined
+})
 const legalPage = computed(() => legal[route.params.slug as keyof typeof legal])
+const eyebrow = computed(() => {
+  if (route.name !== 'legal') return 'CIVYAN / FIELD NOTES'
+  return publicPolicy.value ? 'CIVYAN / WEBSITE POLICIES' : 'LOCAL PREVIEW / REVIEW DRAFT'
+})
 const links = [
   ['/', 'Home'],
   ['/about', 'About'],
+  ['/leadership', 'Leadership', 'Meet Agastya Reddy and explore his background in cloud security.'],
   ['/services', 'Services'],
   ['/technology', 'Technology'],
   ['/projects', 'Projects'],
@@ -67,7 +79,7 @@ const links = [
   ['/newsletter', 'Newsletter'],
 ] as const
 const staticResults = computed(() => [
-  ...links.map(([href, title]) => ({ href, title, summary: '' })),
+  ...links.map(([href, title, summary = '']) => ({ href, title, summary })),
   ...divisions.map((item) => ({
     href: `/divisions/${item.slug}`,
     title: item.title,
@@ -131,7 +143,9 @@ watch(
   { immediate: true },
 )
 const title = computed(() => {
-  if (route.name === 'legal') return legalPage.value?.title ?? '404 — Alignment Not Found'
+  if (route.name === 'legal') {
+    return publicPolicy.value?.title ?? legalPage.value?.title ?? '404 — Alignment Not Found'
+  }
   if (route.name === 'not-found') return '404 — Alignment Not Found'
   if (route.name === 'about') return 'One company. Two worlds.'
   if (route.name === 'maintenance') return 'Maintenance in progress.'
@@ -143,7 +157,7 @@ const title = computed(() => {
 <template>
   <div class="interior" :data-tone="route.name === 'about' ? 'teal' : undefined">
     <PageLead
-      :eyebrow="route.name === 'legal' ? 'LOCAL PREVIEW / REVIEW DRAFT' : 'CIVYAN / FIELD NOTES'"
+      :eyebrow="eyebrow"
       :title="title"
       :diagram="route.name === 'about' ? 'Physical × Digital' : String(route.meta.title)"
       :motif="route.name === 'about' ? 'terrain' : route.name === 'legal' ? 'layers' : 'signal'"
@@ -151,34 +165,19 @@ const title = computed(() => {
       <template #breadcrumb>
         <nav class="breadcrumb" aria-label="Breadcrumb">
           <RouterLink to="/">Home</RouterLink><span aria-hidden="true">/</span
-          ><span aria-current="page">{{ route.meta.title }}</span>
+          ><span aria-current="page">{{ route.name === 'legal' ? title : route.meta.title }}</span>
         </nav>
       </template>
       <p v-if="route.name === 'about'">
         CIVYAN combines engineering for the physical world and software for the systems that power
         it.
       </p>
+      <div v-if="route.name === 'about'" class="actions">
+        <RouterLink class="button button-outline" to="/leadership">Explore Leadership</RouterLink>
+      </div>
     </PageLead>
     <section class="interior-section shell">
       <template v-if="route.name === 'about'">
-        <div class="content-grid about-origins">
-          <article class="content-panel">
-            <p class="eyebrow">01 / CIV</p>
-            <h2>Civil engineering</h2>
-            <p class="muted">
-              CIV represents the roads, land, water systems and built environments engineers plan
-              and design.
-            </p>
-          </article>
-          <article class="content-panel">
-            <p class="eyebrow">02 / YAN</p>
-            <h2>Inspired by Yantra</h2>
-            <p class="muted">
-              In Sanskrit, <em>Yantra</em> means an instrument, machine or mechanical device. Here
-              it represents software, computational systems and automation.
-            </p>
-          </article>
-        </div>
         <div class="content-grid about-principles">
           <article class="content-panel">
             <h2>Mission</h2>
@@ -245,18 +244,21 @@ const title = computed(() => {
       </template>
       <template v-else-if="route.name === 'search'">
         <form
-          class="filter-row"
+          class="filter-row search-form"
           role="search"
           @submit.prevent="router.push({ name: 'search', query: { q: search.trim() } })"
         >
-          <label
-            >Search CIVYAN
+          <label for="site-search">Search CIVYAN</label>
+          <div class="search-controls">
             <input
+              id="site-search"
               v-model="search"
               type="search"
               maxlength="120"
-              placeholder="Try transportation or SAP" /></label
-          ><button class="button" type="submit">Search</button>
+              placeholder="Try transportation or SAP"
+            />
+            <button class="button" type="submit">Search</button>
+          </div>
         </form>
         <p v-if="searching" class="muted" role="status">Searching published content…</p>
         <p v-else-if="keywords" class="muted search-status" role="status">
@@ -298,7 +300,7 @@ const title = computed(() => {
             </ul>
           </div>
           <div class="content-panel">
-            <h3>Policy drafts</h3>
+            <h3>Policies and notices</h3>
             <ul>
               <li v-for="(item, id) in legal" :key="id">
                 <RouterLink class="text-link" :to="`/legal/${id}`">{{ item.title }}</RouterLink>
@@ -307,6 +309,24 @@ const title = computed(() => {
           </div>
         </div>
       </template>
+      <article
+        v-else-if="route.name === 'legal' && publicPolicy"
+        class="readable content-panel reading-panel"
+      >
+        <template v-for="section in publicPolicy.sections" :key="section.heading">
+          <h2>{{ section.heading }}</h2>
+          <p>{{ section.text }}</p>
+        </template>
+        <p v-if="route.params.slug === 'privacy'">
+          See the
+          <a
+            class="text-link"
+            href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+            >GitHub Privacy Statement</a
+          >
+          for details about its data practices.
+        </p>
+      </article>
       <div
         v-else-if="route.name === 'legal' && legalPage"
         class="readable content-panel reading-panel"
@@ -337,24 +357,42 @@ const title = computed(() => {
 </template>
 
 <style scoped>
+.search-form {
+  display: grid;
+  gap: 8px;
+}
+.search-form label {
+  font-weight: 650;
+}
+.search-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.search-controls input,
+.search-controls button {
+  min-height: 54px;
+  font-size: 1rem;
+  padding-inline: 16px;
+}
+.search-controls input {
+  min-width: 0;
+  width: 100%;
+}
+.search-controls button {
+  padding-inline: 24px;
+}
+@media (max-width: 560px) {
+  .search-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .search-status {
   overflow-wrap: anywhere;
 }
-.about-origins,
 .about-principles {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   gap: clamp(12px, 2vw, 22px);
-}
-.about-origins {
-  margin-bottom: clamp(22px, 4vw, 45px);
-}
-.about-origins article:nth-child(2) {
-  --page-glow: var(--glow-violet);
-  --page-signal: var(--spectrum-violet);
-}
-.about-origins h2 {
-  font-size: clamp(1.35rem, 3vw, 2.4rem);
-  margin-block: 7px 10px;
 }
 .about-principles h2 {
   margin-bottom: 12px;

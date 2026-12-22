@@ -149,12 +149,12 @@ function clearFilters() {
             </p>
             <h1>{{ isTechnologyIndex ? 'Technology ecosystem' : 'Services' }}</h1>
             <p class="catalog-lede" v-if="isTechnologyIndex">
-              Explore the tools, standards and patterns behind physical and digital systems. Each
-              brief shows where a technology is useful and what to verify before choosing it.
+              Explore the tools, standards and methods CIVYAN might use. Each brief explains when a
+              technology is useful, what to verify and which services it can support.
             </p>
             <p class="catalog-lede" v-else>
-              Explore civil engineering, geospatial and software scopes. Choose the discipline that
-              fits your work or combine them where the problem calls for it.
+              Find out how CIVYAN can help with your project. Browse engineering, geospatial and
+              software services to see what each can deliver and how the work is scoped.
             </p>
             <p class="catalog-note muted" v-if="isTechnologyIndex">
               Named technologies are examples, not claims of partnership, endorsement or
@@ -386,7 +386,7 @@ function clearFilters() {
                 : selectedTechnology
                   ? 'Related services'
                   : selectedService
-                    ? 'Related technologies'
+                    ? 'Tools and methods'
                     : 'Proposed services'
             }}
           </h2>

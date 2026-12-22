@@ -40,10 +40,12 @@ jobs:
       - run: npm run build:pages
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path || (github.event_name == 'pull_request' && '/preview') || '/' }}
+          PAGES_SITE_URL: ${{ steps.pages.outputs.base_url }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:pages
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path || (github.event_name == 'pull_request' && '/preview') || '/' }}
+          PAGES_SITE_URL: ${{ steps.pages.outputs.base_url }}
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
